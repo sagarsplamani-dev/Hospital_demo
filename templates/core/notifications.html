@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+{% block title %}Notifications - CareFlow{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="table-card card" style="margin-top:0">
+<h2 style="padding:20px;margin:0">Email and clinic notifications</h2>
+<table class="data-table">
+<thead><tr><th>Scheduled</th><th>Event</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Sent</th></tr></thead>
+<tbody>{% for delivery in deliveries %}<tr><td>{{ delivery.scheduled_at|date:"j M Y H:i" }}</td><td>{{ delivery.event }}</td><td>{{ delivery.channel }}</td><td>{{ delivery.recipient }}</td><td><span class="badge">{{ delivery.status }}</span></td><td>{% if delivery.sent_at %}{{ delivery.sent_at|date:"j M Y H:i" }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No notification deliveries.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<div class="table-card card">
+<div class="panel-head"><h2>WhatsApp delivery outbox</h2><a href="{% url 'whatsapp_inbox' %}">Open patient inbox</a></div>
+<div class="table-scroll"><table class="data-table">
+<thead><tr><th>Queued</th><th>Recipient</th><th>Message</th><th>Status</th><th>Attempts</th><th>Last error</th></tr></thead>
+<tbody>{% for delivery in whatsapp_deliveries %}<tr><td>{{ delivery.scheduled_at|date:"j M Y H:i" }}</td><td>{{ delivery.recipient }}</td><td>{% if delivery.body %}Chat message{% else %}{{ delivery.template_name }}{% endif %}</td><td><span class="badge">{{ delivery.get_status_display }}</span></td><td>{{ delivery.attempts }}</td><td>{{ delivery.last_error|truncatechars:80 }}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No WhatsApp messages in the outbox.</td></tr>{% endfor %}</tbody>
+</table></div>
+</div>
+{% endblock %}

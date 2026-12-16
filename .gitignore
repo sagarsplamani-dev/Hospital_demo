@@ -1,0 +1,12 @@
+/.env
+/.venv/
+/.vscode/
+/db.sqlite3
+/staticfiles/
+/media/
+__pycache__/
+*.py[cod]
+cookies.txt
+headers.txt
+login.html
+post.html

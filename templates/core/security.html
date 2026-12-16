@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% block title %}Security centre - CareFlow{% endblock %}
+{% block page_title %}Security centre{% endblock %}
+{% block content %}
+<div class="status-grid">
+  <div class="status-card"><span>Multi-factor authentication</span><strong>{% if security.mfa_enabled %}On{% else %}Off{% endif %}</strong><small>{% if security.mfa_enabled %}Authenticator required{% else %}Setup awaiting confirmation{% endif %}</small></div>
+  <div class="status-card"><span>Active sessions</span><strong>{{ active_count }}</strong><small>Your sign-ins</small></div>
+  <div class="status-card"><span>Patient consents</span><strong>{{ consents|length }}</strong><small>Most recent 50 shown</small></div>
+</div>
+<div class="dashboard-grid security-layout" style="grid-template-columns:1fr 1fr">
+  <div class="stack">
+    <section class="card form-panel"><h2>Multi-factor authentication</h2>
+      {% if not security.mfa_enabled %}
+        {% if provisioning_uri %}<p>Add this setup key to your authenticator app.</p><div class="secret-uri">{{ provisioning_uri }}</div><form method="post" action="{% url 'mfa_action' 'confirm' %}">{% csrf_token %}<div class="field"><label>6-digit authenticator code</label><input name="code" inputmode="numeric" pattern="[0-9]{6}" required></div><button class="primary">Confirm and enable MFA</button></form>
+        {% else %}<form method="post" action="{% url 'mfa_action' 'start' %}">{% csrf_token %}<p>Secure your staff account with a time-based authenticator code.</p><button class="primary">Set up MFA</button></form>{% endif %}
+      {% else %}<p>MFA is enabled on your account.</p><form method="post" action="{% url 'mfa_action' 'disable' %}">{% csrf_token %}<button class="btn danger">Disable MFA</button></form>{% endif %}
+    </section>
+    <section class="card"><div class="panel-head"><h2>Active sessions</h2><div class="button-row"><form method="post" action="{% url 'revoke_other_sessions' %}">{% csrf_token %}<button class="btn danger">Revoke other sessions</button></form><form method="post" action="{% url 'revoke_all_sessions' %}">{% csrf_token %}<button class="btn danger">Revoke all sessions</button></form></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Session</th><th>IP</th><th>Expires</th><th>Action</th></tr></thead><tbody>{% for session in active_sessions %}<tr><td>{% if session.current %}Current{% else %}Active{% endif %}</td><td>{{ session.ip|default:"—" }}</td><td>{{ session.expiry|date:"j M H:i" }}</td><td>{% if not session.current %}<form method="post" action="{% url 'revoke_session' session.key %}">{% csrf_token %}<button class="btn danger">Revoke</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No active sessions.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="card"><div class="panel-head"><h2>Recent sign-in attempts</h2></div><table class="data-table"><thead><tr><th>When</th><th>Result</th><th>IP</th></tr></thead><tbody>{% for event in login_events %}<tr><td>{{ event.created_at|date:"j M H:i" }}</td><td><span class="badge">{% if event.success %}Success{% else %}Failed{% endif %}</span></td><td>{{ event.ip_address|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No sign-in events.</td></tr>{% endfor %}</tbody></table></section>
+  </div>
+  <div class="stack">
+    <section class="card"><div class="panel-head"><h2>Record patient consent</h2></div><form class="form-panel" method="post" action="{% url 'record_consent' %}">{% csrf_token %}<div class="field-row"><div class="field"><label>Patient *</label><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }}</option>{% endfor %}</select></div><div class="field"><label>Consent type *</label><input name="consent_type" placeholder="data_export" required></div></div><label class="check-line"><input type="checkbox" name="granted" checked> Consent granted</label><div class="field"><label>Purpose *</label><input name="purpose" required></div><button class="primary">Record consent</button></form></section>
+    <section class="card"><div class="panel-head"><h2>Patient consents</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Patient</th><th>Type</th><th>Purpose</th><th>Granted</th><th>Recorded</th></tr></thead><tbody>{% for consent in consents %}<tr><td>{{ consent.patient.full_name }}</td><td>{{ consent.consent_type }}</td><td>{{ consent.details }}</td><td>{% if consent.granted %}Yes{% else %}No{% endif %}</td><td>{{ consent.created_at|date:"j M Y H:i" }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No consents recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="card"><div class="panel-head"><h2>Export patient record</h2></div><form class="form-panel" method="post" action="{% url 'export_patient' %}">{% csrf_token %}<p>Exports require an active <code>data_export</code> consent. Every export is audited.</p><div class="field-row"><div class="field"><label>Patient *</label><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }}</option>{% endfor %}</select></div><div class="field"><label>Purpose of export *</label><input name="purpose" required></div></div><button class="primary">Download JSON export</button></form></section>
+  </div>
+</div>
+{% endblock %}

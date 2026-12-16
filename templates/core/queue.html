@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}
+{% block title %}Queue - CareFlow{% endblock %}
+{% block page_title %}Queue · {{ entries.0.appointment.scheduled_at|date:"j M Y" }}{% endblock %}
+{% block content %}
+<div class="table-card card" style="margin-top:0">
+<table class="data-table">
+<thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>{% for entry in entries %}<tr><td>{{ entry.appointment.token_number }}</td><td>{{ entry.appointment.patient.full_name }}</td><td>{{ entry.appointment.doctor }}</td><td><span class="badge">{{ entry.status }}</span></td><td>{% if entry.status != 'Called' %}<form method="post" action="{% url 'queue_action' pk=entry.pk action='call' %}" style="display:inline">{% csrf_token %}<button class="btn">Call</button></form>{% endif %}<a class="link" style="margin-left:10px" href="{% url 'consultation' pk=entry.appointment.pk %}">Consult</a></td></tr>{% empty %}<tr><td colspan="5" class="empty">No queue entries for this date.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

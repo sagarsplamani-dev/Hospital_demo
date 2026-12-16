@@ -1,0 +1,8 @@
+{% extends 'core/base.html' %}
+{% block title %}Performance runs - CareFlow{% endblock %}
+{% block page_title %}Performance runs{% endblock %}
+{% block content %}
+<p class="eyebrow">Load test results and bottleneck assessment</p>
+<form class="toolbar" method="post" action="{% url 'run_performance' %}">{% csrf_token %}<label>Query count <input name="requests" type="number" min="1" max="1000" value="100"></label><button class="primary">Run database check</button><span class="count">Safe read-only query benchmark</span></form>
+<section class="card"><div class="panel-head"><h2>Recent runs</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>When</th><th>Scenario</th><th>Patients</th><th>Users</th><th>Requests</th><th>Failures</th><th>Req/s</th><th>Median ms</th><th>p95 ms</th><th>Recommendation</th></tr></thead><tbody>{% for run in runs %}<tr><td>{{ run.created_at|date:"j M Y H:i" }}</td><td>{{ run.scenario }}</td><td>{{ run.patients }}</td><td>{{ run.users }}</td><td>{{ run.requests }}</td><td>{{ run.failures }}</td><td>{{ run.requests_per_second }}</td><td>{{ run.median_ms }}</td><td>{{ run.p95_ms }}</td><td>{{ run.recommendation }}</td></tr>{% empty %}<tr><td colspan="10" class="empty">No performance runs. Start a safe database check above.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

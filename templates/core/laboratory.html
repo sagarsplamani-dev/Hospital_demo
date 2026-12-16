@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+{% block title %}Laboratory - CareFlow{% endblock %}
+{% block page_title %}Laboratory{% endblock %}
+{% block content %}
+<p class="eyebrow">Investigations and reports</p><a class="header-action" href="?tab=catalogue">Test catalogue</a>
+<div class="stats-row"><div>Ordered<strong>{{ ordered_count }}</strong></div><div>Sample collected<strong>{{ collected_count }}</strong></div><div>Report ready<strong>{{ ready_count }}</strong></div><div>Reviewed<strong>{{ reviewed_count }}</strong></div></div>
+{% if tab == 'catalogue' %}
+<div class="dashboard-grid" style="grid-template-columns: minmax(320px,.7fr) 1.4fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="add_test"><input type="hidden" name="tab" value="catalogue"><h2>Add laboratory test</h2><div class="field"><label>Test name</label><input name="name" required></div><div class="field"><label>Test code</label><input name="code" required></div><div class="field"><label>Price (INR)</label><input name="price" type="number" step=".01" min="0" required></div><button class="primary full">Add test</button></form>
+<section class="card"><div class="panel-head"><h2>Test catalogue</h2><a href="{% url 'laboratory' %}">Orders</a></div><table class="data-table"><thead><tr><th>Code</th><th>Test</th><th>Price</th></tr></thead><tbody>{% for test in tests %}<tr><td>{{ test.code }}</td><td>{{ test.name }}</td><td>INR {{ test.price }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No tests configured.</td></tr>{% endfor %}</tbody></table></section>
+</div>
+{% else %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(320px,.7fr) 1.7fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="order"><h2>Order a test</h2><div class="field"><label>Patient</label><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }} · {{ patient.patient_code }}</option>{% endfor %}</select></div><div class="field"><label>Test</label><select name="test" required><option value="">Select test</option>{% for test in tests %}<option value="{{ test.pk }}">{{ test.name }} · {{ test.code }} · INR {{ test.price }}</option>{% endfor %}</select></div><button class="primary full">Create lab order</button><a class="link block-link" href="?tab=catalogue">Manage test catalogue</a></form>
+<section class="card"><div class="panel-head"><h2>All lab orders</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Status</th><th>Ordered</th><th>Action</th></tr></thead><tbody>
+{% for order in orders %}<tr><td>{{ order.accession_number }}</td><td>{{ order.patient.full_name }}</td><td>{{ order.test.name }}</td><td><span class="badge">{{ order.status }}</span></td><td>{{ order.created_at|date:"j M H:i" }}</td><td>
+{% if order.status == 'Ordered' %}<form method="post" action="{% url 'lab_order_action' order.pk 'collect' %}">{% csrf_token %}<button class="btn">Collect sample</button></form>
+{% elif order.status == 'Sample Collected' %}<form method="post" action="{% url 'lab_order_action' order.pk 'result' %}">{% csrf_token %}<input name="result" placeholder="Enter result" required><button class="btn">Save result</button></form>
+{% elif order.status == 'Report Ready' %}<form method="post" action="{% url 'lab_order_action' order.pk 'review' %}">{% csrf_token %}<button class="btn">Review result</button></form>
+{% elif order.status == 'Reviewed' %}<a class="btn" href="{% url 'lab_report_pdf' order.pk %}">PDF report</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No lab orders yet. Orders can be placed here.</td></tr>{% endfor %}
+</tbody></table></div></section>
+</div>
+{% endif %}
+{% endblock %}

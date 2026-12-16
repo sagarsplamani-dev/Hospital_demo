@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+{% block title %}In-patient department - CareFlow{% endblock %}
+{% block page_title %}In-patient department{% endblock %}
+{% block content %}
+<p class="eyebrow">Admissions, beds and discharges</p>
+<nav class="tabs">
+  <a class="{% if tab == 'admissions' %}selected{% endif %}" href="?tab=admissions">Admissions</a>
+  <a class="{% if tab == 'beds' %}selected{% endif %}" href="?tab=beds">Beds &amp; wards</a>
+  <a class="{% if tab == 'surgery' %}selected{% endif %}" href="?tab=surgery">Surgery &amp; OT</a>
+  <a class="{% if tab == 'radiology' %}selected{% endif %}" href="?tab=radiology">Radiology</a>
+  <a class="{% if tab == 'nursing' %}selected{% endif %}" href="?tab=nursing">Nursing</a>
+  <a class="{% if tab == 'insights' %}selected{% endif %}" href="?tab=insights">Insights</a>
+</nav>
+<section class="stats-row">
+  <div>Active admissions<strong>{{ active_count }}</strong></div>
+  <div>Bed occupancy<strong>{{ occupancy }}%</strong></div>
+  <div>Available beds<strong>{{ available_beds }}</strong></div>
+  <div>Pending approvals<strong>{{ pending_approvals }}</strong></div>
+  <div>Scheduled surgeries<strong>{{ scheduled_surgery_count }}</strong></div>
+  <div>Active surgeries<strong>{{ active_surgery_count }}</strong></div>
+  <div>Due for discharge<strong>{{ due_discharge }}</strong></div>
+  <div>Open nurse shifts<strong>{{ open_nurse_shifts }}</strong></div>
+</section>
+{% if tab == 'admissions' %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(370px, .8fr) minmax(500px, 1.4fr)">
+  <form class="card form-panel" method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="admit">
+    <h2>Admit patient</h2>
+    <div class="field"><label>Patient</label><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }} · {{ patient.patient_code }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Attending doctor</label><select name="doctor"><option value="">Not assigned</option>{% for doctor in doctors %}<option value="{{ doctor.pk }}">{{ doctor }}</option>{% endfor %}</select></div>
+    <div class="field-row"><div class="field"><label>Ward</label><select id="ward-choice"><option value="">Choose ward</option>{% for ward in wards %}<option>{{ ward }}</option>{% endfor %}</select></div><div class="field"><label>Bed</label><select name="bed" id="bed-choice" required><option value="">Select available bed</option>{% for bed in beds %}{% if not bed.occupied %}<option data-ward="{{ bed.ward }}" value="{{ bed.pk }}">{{ bed.ward }} · {{ bed.bed_number }}</option>{% endif %}{% endfor %}</select></div></div>
+    <div class="field-row"><div class="field"><label>Admission type</label><select name="admission_type"><option>PLANNED</option><option>EMERGENCY</option></select></div><div class="field"><label>Expected discharge</label><input name="expected_discharge" type="date"></div></div>
+    <div class="field"><label>Reason for admission</label><textarea name="reason" rows="2"></textarea></div>
+    <div class="field"><label>Provisional diagnosis</label><textarea name="diagnosis" rows="2"></textarea></div>
+    <label class="check-line"><input type="checkbox" name="approval_required"> Requires approval before the bed is occupied</label>
+    <button class="primary full">Admit patient</button>
+  </form>
+  <section class="card"><div class="panel-head"><h2>Pending admission approvals</h2></div>
+    {% if pending_approvals %}{% for admission in admissions %}{% if admission.approval_status == 'Pending' %}<div class="booking-row"><strong>{{ admission.patient.full_name }} · {{ admission.admission_number }}</strong><span>{{ admission.reason }}</span><div class="button-row"><form method="post" action="{% url 'admission_action' admission.pk 'approve' %}">{% csrf_token %}<button class="btn primary-small">Approve &amp; assign bed</button></form><form method="post" action="{% url 'admission_action' admission.pk 'reject' %}">{% csrf_token %}<button class="btn danger">Reject</button></form></div></div>{% endif %}{% endfor %}{% else %}<p class="empty">No admissions are waiting for approval.</p>{% endif %}
+  </section>
+</div>
+<section class="card table-card"><div class="panel-head"><h2>Admissions</h2></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Number</th><th>Patient</th><th>Doctor</th><th>Ward / bed</th><th>Status</th><th>Admitted</th><th></th></tr></thead><tbody>
+{% for admission in admissions %}<tr><td>{{ admission.admission_number }}</td><td>{{ admission.patient.full_name }}</td><td>{{ admission.doctor|default:"Not assigned" }}</td><td>{{ admission.bed.ward }} · {{ admission.bed.bed_number }}</td><td><span class="badge">{{ admission.status }}</span></td><td>{{ admission.admitted_at|date:"j M Y H:i" }}</td><td><a class="btn" href="{% url 'admission_detail' admission.pk %}">Open</a></td></tr>{% empty %}<tr><td colspan="7" class="empty">No admissions yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% elif tab == 'beds' %}
+<div class="dashboard-grid" style="grid-template-columns: minmax(300px,.7fr) 1.5fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="bed"><h2>Add bed</h2><div class="field"><label>Ward</label><input name="ward" required></div><div class="field"><label>Bed number</label><input name="bed_number" required></div><button class="primary full">Add bed</button></form>
+<section class="card"><div class="panel-head"><h2>Beds &amp; wards</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Ward</th><th>Bed</th><th>Occupancy</th><th>Patient</th></tr></thead><tbody>{% for bed in beds %}<tr><td>{{ bed.ward }}</td><td>{{ bed.bed_number }}</td><td><span class="badge">{% if bed.occupied %}Occupied{% else %}Available{% endif %}</span></td><td>{% for admission in admissions %}{% if admission.bed_id == bed.id and admission.status == 'Admitted' %}{{ admission.patient.full_name }}{% endif %}{% endfor %}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No beds configured.</td></tr>{% endfor %}</tbody></table></div></section></div>
+{% elif tab == 'surgery' %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(320px,.8fr) 1.4fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="surgery"><h2>Schedule surgery</h2><div class="field"><label>Admission</label><select name="admission" required><option value="">Select active admission</option>{% for admission in admissions %}{% if admission.status == 'Admitted' %}<option value="{{ admission.pk }}">{{ admission.admission_number }} · {{ admission.patient.full_name }}</option>{% endif %}{% endfor %}</select></div><div class="field"><label>Procedure</label><input name="title" required></div><div class="field"><label>Surgeon</label><select name="surgeon"><option value="">Not assigned</option>{% for doctor in doctors %}<option value="{{ doctor.pk }}">{{ doctor }}</option>{% endfor %}</select></div><div class="field"><label>Date and time</label><input name="scheduled_at" type="datetime-local" required></div><div class="field"><label>Operating room</label><input name="operating_room"></div><button class="primary full">Schedule surgery</button></form>
+<section class="card"><div class="panel-head"><h2>Surgery &amp; OT schedule</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Procedure</th><th>Patient</th><th>Surgeon</th><th>Scheduled</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for surgery in surgeries %}<tr><td>{{ surgery.title }}</td><td>{{ surgery.admission.patient.full_name }}</td><td>{{ surgery.surgeon|default:"Unassigned" }}</td><td>{{ surgery.scheduled_at|date:"j M H:i" }}</td><td>{{ surgery.status }}</td><td>{% if surgery.status == 'Scheduled' %}<div class="button-row"><form method="post" action="{% url 'surgery_action' surgery.pk 'start' %}">{% csrf_token %}<button class="btn">Start</button></form><form method="post" action="{% url 'surgery_action' surgery.pk 'cancel' %}">{% csrf_token %}<button class="btn danger">Cancel</button></form></div>{% elif surgery.status == 'In Progress' %}<form method="post" action="{% url 'surgery_action' surgery.pk 'complete' %}">{% csrf_token %}<button class="btn">Complete</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No surgeries scheduled.</td></tr>{% endfor %}</tbody></table></div></section></div>
+{% elif tab == 'radiology' %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(320px,.8fr) 1.4fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="radiology"><h2>Order radiology</h2><div class="field"><label>Patient</label><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }}</option>{% endfor %}</select></div><div class="field"><label>Admission</label><select name="admission"><option value="">Outpatient</option>{% for admission in admissions %}{% if admission.status == 'Admitted' %}<option value="{{ admission.pk }}">{{ admission.admission_number }}</option>{% endif %}{% endfor %}</select></div><div class="field"><label>Modality</label><select name="modality"><option>X-Ray</option><option>CT</option><option>MRI</option><option>Ultrasound</option></select></div><div class="field"><label>Body site / study</label><input name="body_site" required></div><button class="primary full">Create radiology order</button></form>
+<section class="card"><div class="panel-head"><h2>Radiology orders</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Patient</th><th>Modality</th><th>Study</th><th>Status</th><th>Report / action</th></tr></thead><tbody>{% for order in radiology_orders %}<tr><td>{{ order.patient.full_name }}</td><td>{{ order.modality }}</td><td>{{ order.body_site }}</td><td>{{ order.status }}</td><td>{% if order.status == 'Ordered' %}<form method="post" action="{% url 'radiology_action' order.pk 'start' %}">{% csrf_token %}<button class="btn">Start imaging</button></form>{% elif order.status == 'In Progress' %}<form method="post" action="{% url 'radiology_action' order.pk 'report' %}">{% csrf_token %}<input name="report" placeholder="Enter report" required><button class="btn">Save report</button></form>{% elif order.status == 'Report Ready' %}<form method="post" action="{% url 'radiology_action' order.pk 'review' %}">{% csrf_token %}<button class="btn">Review report</button></form>{% else %}{{ order.report|truncatechars:80 }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No radiology orders.</td></tr>{% endfor %}</tbody></table></div></section></div>
+{% elif tab == 'nursing' %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(320px,.8fr) 1.4fr">
+<form class="card form-panel" method="post">{% csrf_token %}<input type="hidden" name="action" value="nurse_shift"><h2>Open a nurse shift</h2><div class="field"><label>Nurse / staff member</label><select name="nurse"><option value="">Not assigned</option>{% for staff in staff_users %}<option value="{{ staff.pk }}">{{ staff.get_full_name|default:staff.username }}</option>{% endfor %}</select></div><div class="field"><label>Ward</label><input name="ward" required></div><div class="field"><label>Starts</label><input name="starts_at" type="datetime-local" required></div><div class="field"><label>Ends</label><input name="ends_at" type="datetime-local" required></div><button class="primary full">Open shift</button></form>
+<section class="card"><div class="panel-head"><h2>Nurse shifts</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Nurse</th><th>Ward</th><th>Starts</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>{% for shift in nurse_shifts %}<tr><td>{{ shift.nurse.get_full_name|default:shift.nurse.username|default:"Unassigned" }}</td><td>{{ shift.ward }}</td><td>{{ shift.starts_at|date:"j M H:i" }}</td><td>{{ shift.ends_at|date:"j M H:i" }}</td><td>{% if shift.is_open %}Open{% else %}Closed{% endif %}</td><td>{% if shift.is_open %}<form method="post" action="{% url 'nurse_shift_action' shift.pk 'close' %}">{% csrf_token %}<button class="btn">Close shift</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No nurse shifts have been opened.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% else %}
+<div class="stats-row"><div>Open admissions<strong>{{ active_count }}</strong></div><div>Occupied beds<strong>{{ occupied_beds }}</strong></div><div>Scheduled operations<strong>{{ surgeries|length }}</strong></div><div>Radiology orders<strong>{{ radiology_orders|length }}</strong></div></div>
+<section class="card form-panel"><h2>Inpatient overview</h2><p>Review census and due discharges from Admissions, and manage beds and clinical activity using the tabs above.</p><a class="btn" href="?tab=admissions">Review admissions</a></section>
+{% endif %}
+<script>
+const wardChoice = document.getElementById('ward-choice');
+const bedChoice = document.getElementById('bed-choice');
+if (wardChoice && bedChoice) {
+  wardChoice.addEventListener('change', function () {
+    Array.from(bedChoice.options).forEach(function (option) {
+      option.hidden = Boolean(wardChoice.value && option.dataset.ward && option.dataset.ward !== wardChoice.value);
+    });
+    if (bedChoice.selectedOptions[0] && bedChoice.selectedOptions[0].hidden) bedChoice.value = '';
+  });
+}
+</script>
+{% endblock %}

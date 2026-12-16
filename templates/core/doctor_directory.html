@@ -1,0 +1,7 @@
+{% extends 'core/base.html' %}
+{% block title %}Doctors - CareFlow{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+{% block content %}
+<form class="toolbar search-box" method="get"><input name="specialization" value="{{ specialization }}" placeholder="Search specialization or department"><button>Search</button></form>
+<div class="table-card card" style="margin-top:0"><table class="data-table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Department</th><th>Qualification</th><th>Consultation fee</th><th>Status</th></tr></thead><tbody>{% for doctor in doctors %}<tr><td>{{ doctor }}</td><td>{{ doctor.specialization }}</td><td>{{ doctor.department.name }}</td><td>{{ doctor.qualification|default:"—" }}</td><td>INR {{ doctor.consultation_fee }}</td><td>{% if doctor.is_active %}Active{% else %}Inactive{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No doctors found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

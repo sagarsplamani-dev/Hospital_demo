@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block title %}Patients - CareFlow{% endblock %}
+{% block page_title %}Patients{% endblock %}
+{% block content %}
+<a class="top-action" href="{% url 'patient_new' %}">New patient</a>
+<form class="toolbar search-box" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search by name, code">
+  <button type="submit">Search</button>
+  <span class="count">{{ patients|length }} shown</span>
+</form>
+<div class="table-card card" style="margin-top:0">
+<table class="data-table">
+<thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>City</th><th>Registered</th><th></th></tr></thead>
+<tbody>{% for patient in patients %}<tr><td>{{ patient.patient_code }}</td><td>{{ patient.full_name }}</td><td>{{ patient.phone }}</td><td>{% if patient.address %}{{ patient.address|truncatechars:20 }}{% else %}—{% endif %}</td><td>{{ patient.created_at|date:"j M Y" }}</td><td><a class="link" href="{% url 'patient_detail' pk=patient.pk %}">Open</a></td></tr>{% empty %}<tr><td colspan="6" class="empty">No patients found.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

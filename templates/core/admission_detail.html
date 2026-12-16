@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ admission.admission_number }} - CareFlow{% endblock %}
+{% block page_title %}Admission {{ admission.admission_number }}{% endblock %}
+{% block content %}
+<div class="card form-panel">
+  <div class="detail-grid"><div><small>Patient</small><strong>{{ admission.patient.full_name }}</strong></div><div><small>Attending doctor</small><strong>{{ admission.doctor|default:"Not assigned" }}</strong></div><div><small>Ward / bed</small><strong>{{ admission.bed.ward }} · {{ admission.bed.bed_number }}</strong></div><div><small>Status</small><strong>{{ admission.status }}</strong></div></div>
+  <p><b>Admission reason:</b> {{ admission.reason|default:"—" }}</p><p><b>Diagnosis:</b> {{ admission.diagnosis|default:"—" }}</p>
+  {% if admission.status == 'Admitted' %}<form method="post" action="{% url 'admission_action' admission.pk 'discharge' %}">{% csrf_token %}<button class="btn danger">Discharge patient and release bed</button></form>{% endif %}
+</div>
+<div class="dashboard-grid">
+<form class="card form-panel" method="post" action="{% url 'admission_note' admission.pk %}">{% csrf_token %}<h2>Add nursing note</h2><div class="field"><label>Clinical note</label><textarea name="note" rows="5" required></textarea></div><button class="primary">Save nursing note</button></form>
+<section class="card"><div class="panel-head"><h2>Nursing notes</h2></div>{% for note in admission.nursing_notes.all %}<div class="booking-row"><strong>{{ note.author|default:"Staff" }} · {{ note.recorded_at|date:"j M Y H:i" }}</strong><p>{{ note.note }}</p></div>{% empty %}<p class="empty">No nursing notes recorded.</p>{% endfor %}</section>
+</div>
+{% endblock %}

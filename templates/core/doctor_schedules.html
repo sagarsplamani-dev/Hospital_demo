@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+{% block title %}Doctor schedules - CareFlow{% endblock %}
+{% block page_title %}Doctor availability{% endblock %}
+{% block content %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr)">
+  <form class="card form-panel" method="post">
+    {% csrf_token %}
+    <h2>Set weekly availability</h2>
+    <p class="muted">The WhatsApp booking assistant offers these slots and checks existing appointments before confirming.</p>
+    <div class="field"><label for="doctor">Doctor</label><select id="doctor" name="doctor" required><option value="">Select doctor</option>{% for doctor in doctors %}<option value="{{ doctor.pk }}">{{ doctor }} · {{ doctor.department.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="weekday">Day</label><select id="weekday" name="weekday" required>{% for value,label in weekdays %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="starts_at">Opens</label><input id="starts_at" name="starts_at" type="time" required></div>
+    <div class="field"><label for="ends_at">Closes</label><input id="ends_at" name="ends_at" type="time" required></div>
+    <div class="field"><label for="slot_minutes">Appointment length (minutes)</label><input id="slot_minutes" name="slot_minutes" type="number" min="5" max="480" value="30" required></div>
+    <button class="primary">Save availability</button>
+  </form>
+  <section class="card">
+    <div class="panel-head"><h2>Weekly schedules</h2></div>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>Doctor</th><th>Department</th><th>Day</th><th>Hours</th><th>Slot</th><th></th></tr></thead><tbody>
+      {% for schedule in schedules %}<tr><td>{{ schedule.doctor }}</td><td>{{ schedule.doctor.department.name }}</td><td>{{ schedule.get_weekday_display }}</td><td>{{ schedule.starts_at|time:"H:i" }}–{{ schedule.ends_at|time:"H:i" }}</td><td>{{ schedule.slot_minutes }} min</td><td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="schedule" value="{{ schedule.pk }}"><button class="btn">Remove</button></form></td></tr>{% empty %}<tr><td colspan="6" class="empty">No weekly hours configured yet. Booking still checks for time conflicts.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

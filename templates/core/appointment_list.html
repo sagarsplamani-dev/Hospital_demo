@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %}Appointments - CareFlow{% endblock %}
+{% block page_title %}Appointments · {{ selected_date|date:"j M Y" }}{% endblock %}
+{% block content %}
+<a class="top-action" href="{% url 'appointment_book' %}">Book appointment</a>
+<form class="toolbar" method="get">
+  <input type="date" name="date" value="{{ date_input }}">
+  <button type="submit">Show</button>
+  <span class="count">{{ appointments|length }} booking(s)</span>
+</form>
+<div class="table-card card">
+<table class="data-table">
+<thead><tr><th>Token</th><th>Number</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+<tbody>
+{% for appointment in appointments %}
+<tr><td>{{ appointment.token_number }}</td><td>APT-{{ appointment.pk|stringformat:"05d" }}</td><td>{{ appointment.scheduled_at|date:"H:i" }}</td><td>{{ appointment.patient.full_name }}</td><td>{{ appointment.doctor }}</td><td><span class="badge">{{ appointment.status }}</span></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No appointments on this date.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

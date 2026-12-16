@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}WhatsApp inbox - CareFlow{% endblock %}
+{% block page_title %}WhatsApp patient enquiries{% endblock %}
+{% block content %}
+<div class="dashboard-grid" style="grid-template-columns:minmax(260px,.75fr) minmax(0,1.5fr)">
+  <section class="card">
+    <div class="panel-head"><h2>Conversations</h2><span>{{ conversations|length }}</span></div>
+    {% for conversation in conversations %}
+      <a class="booking-row" style="display:block;text-decoration:none;color:inherit{% if selected.pk == conversation.pk %};border-left:3px solid #246bfd{% endif %}" href="?conversation={{ conversation.pk }}">
+        <strong>{{ conversation.patient.full_name|default:conversation.phone }}</strong>
+        <span>{{ conversation.phone }} · {{ conversation.status|title }}</span>
+        <small>{{ conversation.last_activity|date:"j M Y H:i" }} · {{ conversation.state|cut:"_"|title }}</small>
+      </a>
+    {% empty %}
+      <div class="empty">No WhatsApp enquiries yet. New patient messages will appear here.</div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    {% if selected %}
+      <div class="panel-head">
+        <div><h2>{{ selected.patient.full_name|default:selected.phone }}</h2><small>{{ selected.phone }} · {{ selected.status|title }}</small></div>
+        {% if selected.status == 'open' %}<form method="post">{% csrf_token %}<input type="hidden" name="conversation" value="{{ selected.pk }}"><input type="hidden" name="action" value="resolve"><button class="btn">Resolve</button></form>{% endif %}
+      </div>
+      <div style="display:grid;gap:12px;max-height:55vh;overflow:auto;padding:12px 0">
+        {% for item in thread %}
+          <div class="booking-row" style="display:block;max-width:85%;{% if item.direction == 'outbound' %}margin-left:auto;text-align:right{% endif %}">
+            <small>{{ item.direction|title }} · {{ item.created_at|date:"j M H:i" }} · {{ item.status|title }}</small>
+            <div>{% if item.body %}{{ item.body|linebreaksbr }}{% else %}Template: {{ item.template_name }}{% endif %}</div>
+            {% if item.last_error %}<small class="error">{{ item.last_error }}</small>{% endif %}
+          </div>
+        {% empty %}
+          <div class="empty">No messages in this conversation.</div>
+        {% endfor %}
+      </div>
+      <form method="post" class="form-panel">
+        {% csrf_token %}<input type="hidden" name="conversation" value="{{ selected.pk }}"><input type="hidden" name="action" value="reply">
+        <div class="field"><label for="reply-body">Reply to patient</label><textarea id="reply-body" name="body" rows="3" maxlength="4000" required></textarea></div>
+        <button class="primary">Queue reply</button>
+      </form>
+    {% else %}
+      <div class="empty">Select a conversation to view its messages.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

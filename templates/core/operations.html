@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+{% block extra_head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block title %}Operations dashboard - CareFlow{% endblock %}
+{% block page_title %}Operations dashboard{% endblock %}
+{% block content %}
+<p class="eyebrow">Platform health, alerts and audit trail</p>
+<div class="status-grid">
+  <div class="status-card"><span>Overall status</span><strong>Healthy</strong><small>refreshes every 30 s</small></div>
+  <div class="status-card"><span>Database</span><strong>{% if database_healthy %}Healthy{% else %}Unavailable{% endif %}</strong><small>Connection check</small></div>
+  <div class="status-card"><span>Active queue</span><strong>{{ queue_count }}</strong><small>waiting, called or in consultation</small></div>
+  <div class="status-card"><span>Notifications</span><strong>{{ failed_notifications }} failed</strong><small>{{ pending_notifications }} pending</small></div>
+</div>
+<div class="dashboard-grid" style="grid-template-columns:1fr 1.2fr">
+<section class="card form-panel"><h2>Storage and network</h2><p><strong>Storage:</strong> Healthy · local application database</p><p><strong>Environment:</strong> {% if debug %}Development{% else %}Production{% endif %}</p><p><strong>Localhost URL:</strong> {{ request.scheme }}://{{ request.get_host }}</p><p><strong>Public URL:</strong> {{ public_url|default:"Not configured" }}</p></section>
+<section class="card"><div class="panel-head"><h2>Platform alerts</h2><form method="get" class="button-row"><select name="status"><option value="all">All</option><option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option><option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option></select><button class="btn">Filter</button></form></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Severity</th><th>Alert</th><th>Raised</th><th>Status</th><th></th></tr></thead><tbody>{% for alert in alerts %}<tr><td><span class="badge">{{ alert.severity }}</span></td><td><strong>{{ alert.title }}</strong><br>{{ alert.category }}</td><td>{{ alert.created_at|date:"j M H:i" }}</td><td>{{ alert.status }}</td><td>{% if alert.status == 'Open' %}<form method="post" action="{% url 'resolve_alert' alert.pk %}">{% csrf_token %}<button class="btn">Resolve</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No platform alerts.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<section class="card table-card"><div class="panel-head"><h2>Recent audit activity</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>{% for log in audit_logs %}<tr><td>{{ log.created_at|date:"j M H:i" }}</td><td>{{ log.actor|default:"System" }}</td><td>{{ log.action }}</td><td>{{ log.entity }} {{ log.entity_id }}</td><td>{{ log.details|truncatechars:80 }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No audit entries.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

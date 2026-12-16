@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - CareFlow{% endblock %}
+{% block page_title %}Today, {{ today_label }}{% endblock %}
+{% block content %}
+<a class="top-action" href="{% url 'appointment_book' %}">Book appointment</a>
+<div class="metric-grid">
+  <div class="metric"><label>Appointments today</label><strong>{{ today_appointments }}</strong></div>
+  <div class="metric"><label>Waiting in queue</label><strong>{{ waiting }}</strong></div>
+  <div class="metric"><label>Patients</label><strong>{{ patient_count }}</strong></div>
+  <div class="metric"><label>Active doctors</label><strong>{{ doctor_count }}</strong></div>
+  <div class="metric revenue"><label>Today's revenue</label><strong>INR {{ revenue|floatformat:2 }}</strong></div>
+  <a class="metric" href="{% url 'whatsapp_inbox' %}"><label>Open WhatsApp enquiries</label><strong>{{ open_whatsapp_enquiries }}</strong></a>
+</div>
+<div class="dashboard-grid">
+  <section class="card queue-panel">
+    <div class="panel-head"><h2>Live queue</h2><a href="{% url 'queue' %}">Open queue</a></div>
+    {% if waiting_entries %}
+      {% for entry in waiting_entries %}
+      <div class="booking-row"><strong>{{ entry.appointment.patient.full_name }}</strong><span>Token {{ entry.appointment.token_number }} · {{ entry.appointment.doctor }}</span></div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No patients waiting today.</div>
+    {% endif %}
+  </section>
+  <div>
+    <section class="now-called">
+      <h2>Now called</h2>
+      {% if now_called %}<strong>{{ now_called.appointment.patient.full_name }}</strong><br><span>Token {{ now_called.appointment.token_number }}</span>{% else %}<span>No token has been called yet.</span>{% endif %}
+    </section>
+    <section class="card recent">
+      <h2>Recent bookings</h2>
+      {% for appointment in recent_appointments %}
+      <div class="booking-row"><strong>{{ appointment.patient.full_name }}</strong><span>{{ appointment.status }} · {{ appointment.scheduled_at|date:"d M H:i" }}</span></div>
+      {% empty %}
+      <div class="empty">No recent bookings.</div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+<div class="dashboard-grid" style="margin-top:20px">
+  <section class="card">
+    <div class="panel-head"><h2>Today's appointments</h2><a href="{% url 'appointment_list' %}">All appointments</a></div>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>Time</th><th>Patient</th><th>Doctor / department</th><th>Status</th></tr></thead><tbody>
+      {% for appointment in today_appointments_list %}<tr><td>{{ appointment.scheduled_at|date:"H:i" }}</td><td><a href="{% url 'patient_detail' appointment.patient.pk %}">{{ appointment.patient.full_name }}</a></td><td>{{ appointment.doctor }} · {{ appointment.doctor.department.name }}</td><td>{{ appointment.status }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No appointments today.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="panel-head"><h2>Follow-ups due</h2></div>
+    {% for followup in upcoming_followups %}<div class="booking-row"><strong>{{ followup.appointment.patient.full_name }}</strong><span>{{ followup.follow_up_date|date:"j M Y" }} · {{ followup.appointment.doctor }}</span></div>{% empty %}<div class="empty">No follow-ups due this week.</div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% block title %}Book appointment - CareFlow{% endblock %}
+{% block page_title %}Book appointment{% endblock %}
+{% block content %}
+<div class="modal-card">
+  <div class="modal-head"><h2>Book appointment</h2><a class="link" href="{% url 'appointment_list' %}" aria-label="Close">×</a></div>
+  <form class="modal-body" method="post">
+    {% csrf_token %}
+    {% if error %}<div class="empty">{{ error }}</div>{% endif %}
+    <div class="field"><label>Patient</label><div class="field-row"><select name="patient" required><option value="">Select patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient.full_name }}</option>{% endfor %}</select><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="{% url 'patient_new' %}">Register new patient</a></div></div>
+    <div class="field"><label>Doctor / department</label><select name="doctor" required><option value="">Select doctor</option>{% for doctor in doctors %}<option value="{{ doctor.pk }}">{{ doctor.department.name }} · {{ doctor }} - {{ doctor.specialization }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Date</label><input type="datetime-local" name="scheduled_at" required></div>
+    <div class="field"><label>Reason</label><input type="text" name="reason" placeholder="Optional"></div>
+    <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" name="whatsapp_opt_in" style="width:auto;height:auto"> Patient agrees to receive appointment reminders on WhatsApp</label>
+    <div class="modal-actions"><button class="primary" type="submit">Check available slots</button></div>
+  </form>
+</div>
+{% endblock %}

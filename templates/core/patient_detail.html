@@ -1,0 +1,4 @@
+{% extends 'core/base.html' %}
+{% block content %}<h1>{{ patient.full_name }}</h1><p><strong>{{ patient.patient_code }}</strong> | {{ patient.phone }} | {{ patient.email }}</p>
+<div class="d-flex gap-2 mb-3"><a class="btn btn-primary" href="{% url 'appointment_book' %}">Book Appointment</a></div>
+<h3>Appointments</h3><table class="table"><thead><tr><th>Date</th><th>Doctor</th><th>Status</th><th>Token</th></tr></thead><tbody>{% for appointment in appointments %}<tr><td>{{ appointment.scheduled_at }}</td><td>{{ appointment.doctor }}</td><td>{{ appointment.status }}</td><td>{{ appointment.token_number }}</td></tr>{% empty %}<tr><td colspan="4">No appointments.</td></tr>{% endfor %}</tbody></table>{% endblock %}

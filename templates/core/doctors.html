@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+{% block public_content %}
+<h1>Our Doctors</h1>
+<form class="row g-2 mb-4"><div class="col-md-8"><input class="form-control" name="specialization" value="{{ specialization }}" placeholder="Search specialization or department"></div><div class="col-md-2"><button class="btn btn-primary">Search</button></div></form>
+<div class="row g-3">
+{% for doctor in doctors %}
+<div class="col-md-4"><div class="card p-3"><h5>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</h5><p>{{ doctor.specialization }}<br>{{ doctor.department.name }}</p><strong>Fee: {{ doctor.consultation_fee }}</strong></div></div>
+{% empty %}<p>No matching doctors found.</p>{% endfor %}
+</div>
+{% endblock %}

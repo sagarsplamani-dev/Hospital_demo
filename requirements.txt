@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+whitenoise>=6.7
+reportlab>=4.2
+bcrypt>=4.2
+pyotp>=2.9
+cryptography>=43.0
+requests>=2.32
+python-dotenv>=1.0

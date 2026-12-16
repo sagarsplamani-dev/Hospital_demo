@@ -1,0 +1,8 @@
+{% extends 'core/base.html' %}
+{% block page_title %}Pharmacy{% endblock %}
+{% block content %}
+<div class="dashboard-grid" style="grid-template-columns:1.4fr 1fr">
+  <section class="card"><div class="panel-head"><h2>Medicine catalogue</h2></div><table class="data-table"><thead><tr><th>Medicine</th><th>Category</th><th>Lot</th><th>Available</th><th>Expiry</th><th>Action</th></tr></thead><tbody>{% for medicine in medicines %}{% for lot in medicine.stocklot_set.all %}<tr><td>{{ medicine.name }}</td><td>{{ medicine.category|default:"—" }}</td><td>{{ lot.lot_number }}</td><td>{{ lot.quantity }}</td><td>{{ lot.expiry_date }}</td><td><form method="post" action="{% url 'dispense' pk=lot.pk %}" style="display:flex;gap:5px">{% csrf_token %}<input name="quantity" type="number" min="1" max="{{ lot.quantity }}" value="1" style="width:70px"><button class="btn">Dispense</button></form></td></tr>{% empty %}<tr><td colspan="6" class="empty">No stock lots.</td></tr>{% endfor %}{% empty %}<tr><td colspan="6" class="empty">No medicines.</td></tr>{% endfor %}</tbody></table></section>
+  <form class="card modal-body" method="post">{% csrf_token %}<h2>Add stock</h2><div class="field"><label>Medicine</label><input name="name" required></div><div class="field"><label>Category</label><input name="category"></div><div class="field"><label>Lot number</label><input name="lot_number"></div><div class="field"><label>Quantity</label><input name="quantity" type="number" min="0"></div><div class="field"><label>Expiry date</label><input name="expiry_date" type="date"></div><div class="field"><label>Unit cost</label><input name="unit_cost" type="number" step="0.01"></div><button class="primary">Save stock</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block public_content %}
+<section class="hero mb-4">
+  <h1>Trusted care, coordinated.</h1>
+  <p class="lead">Appointments, consultations, billing and patient records in one secure platform.</p>
+  <a class="btn btn-light" href="{% url 'doctors' %}">Find a doctor</a>
+</section>
+<h2>Our departments</h2>
+<div class="row g-3">
+  {% for department in departments %}
+  <div class="col-md-4"><div class="card p-3"><h5>{{ department.name }}</h5><p>{{ department.description }}</p></div></div>
+  {% empty %}<p>No departments have been added yet.</p>{% endfor %}
+</div>
+{% endblock %}

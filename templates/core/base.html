@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CareFlow Hospital OS{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'careflow.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated %}staff-body{% else %}public-body{% endif %}">
+{% if user.is_authenticated %}
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark">+</span>
+    <span><strong>CareFlow</strong><small>Hospital OS</small></span>
+  </div>
+  <nav class="side-nav">
+    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{% url 'appointment_list' %}" class="{% if request.resolver_match.url_name == 'appointment_list' or request.resolver_match.url_name == 'appointment_detail' %}active{% endif %}">Appointments</a>
+    <a href="{% url 'doctor_schedules' %}" class="{% if request.resolver_match.url_name == 'doctor_schedules' %}active{% endif %}">Doctor schedules</a>
+    <a href="{% url 'appointment_book' %}" class="{% if request.resolver_match.url_name == 'appointment_book' %}active{% endif %}">Book appointment</a>
+    <a href="{% url 'queue' %}" class="{% if request.resolver_match.url_name == 'queue' %}active{% endif %}">Queue</a>
+    <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">Notifications</a>
+    <a href="{% url 'whatsapp_inbox' %}" class="{% if request.resolver_match.url_name == 'whatsapp_inbox' %}active{% endif %}">WhatsApp inbox</a>
+    <a href="{% url 'patient_list' %}" class="{% if request.resolver_match.url_name == 'patient_list' or request.resolver_match.url_name == 'patient_detail' or request.resolver_match.url_name == 'patient_new' %}active{% endif %}">Patients</a>
+    <a href="{% url 'doctors' %}">Doctors</a>
+    <a href="{% url 'billing' %}" class="{% if request.resolver_match.url_name == 'billing' %}active{% endif %}">Billing</a>
+    <a href="{% url 'revenue' %}" class="{% if request.resolver_match.url_name == 'revenue' %}active{% endif %}">Revenue</a>
+    <a href="{% url 'payments' %}" class="{% if request.resolver_match.url_name == 'payments' %}active{% endif %}">Payments</a>
+    <a href="{% url 'pharmacy' %}" class="{% if request.resolver_match.url_name == 'pharmacy' %}active{% endif %}">Pharmacy</a>
+    <a href="{% url 'laboratory' %}" class="{% if request.resolver_match.url_name == 'laboratory' %}active{% endif %}">Laboratory</a>
+    <a href="{% url 'insurance' %}" class="{% if request.resolver_match.url_name == 'insurance' %}active{% endif %}">Insurance</a>
+    <a href="{% url 'ipd' %}" class="{% if request.resolver_match.url_name == 'ipd' %}active{% endif %}">IPD</a>
+    <a href="{% url 'ai_platform' %}" class="{% if request.resolver_match.url_name == 'ai_platform' %}active{% endif %}">AI insights</a>
+    <a href="{% url 'operations' %}" class="{% if request.resolver_match.url_name == 'operations' %}active{% endif %}">Operations</a>
+    <a href="{% url 'performance' %}" class="{% if request.resolver_match.url_name == 'performance' %}active{% endif %}">Performance</a>
+    <a href="{% url 'security_centre' %}" class="{% if request.resolver_match.url_name == 'security_centre' %}active{% endif %}">Security centre</a>
+    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My profile</a>
+  </nav>
+  <div class="sidebar-user">
+    <div class="avatar">{{ user.username|first|upper }}</div>
+    <div><strong>{% if user.get_full_name %}{{ user.get_full_name }}{% else %}Front Desk{% endif %}</strong><small>{% if user.is_superuser %}administrator{% else %}receptionist{% endif %}</small></div>
+  </div>
+  <a class="signout" href="{% url 'logout' %}">Sign out</a>
+</aside>
+<section class="workspace">
+  <header class="workspace-header">
+    <div><small>Staff workspace</small><h1>{% block page_title %}{% endblock %}</h1></div>
+  </header>
+  <main class="workspace-content">
+    {% if messages %}<div class="flash-list">{% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</section>
+{% else %}
+{% block public_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

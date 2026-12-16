@@ -1,0 +1,6 @@
+{% extends 'core/base.html' %}
+{% block title %}Payments - CareFlow{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<section class="card"><div class="panel-head"><h2>Payment ledger</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Receipt</th><th>Patient</th><th>Bill</th><th>Method</th><th>Reference</th><th>Paid at</th><th>Amount</th></tr></thead><tbody>{% for payment in payments %}<tr><td>RCT-{{ payment.pk|stringformat:"06d" }}</td><td>{{ payment.bill.patient.full_name }}</td><td>#{{ payment.bill_id }}</td><td>{{ payment.method }}</td><td>{{ payment.reference|default:"—" }}</td><td>{{ payment.created_at|date:"j M Y H:i" }}</td><td>INR {{ payment.amount }}</td></tr>{% empty %}<tr><td colspan="7" class="empty">No payments recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
