@@ -2,11 +2,13 @@ import hashlib
 import hmac
 import json
 import os
+from io import StringIO
 from datetime import datetime, time
 from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -451,3 +453,23 @@ class CareFlowWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         shift.refresh_from_db()
         self.assertFalse(shift.is_open)
+
+
+class SeedDemoDepartmentsCommandTests(TestCase):
+    def test_seed_is_idempotent_and_preserves_existing_department_details(self):
+        existing = Department.objects.create(
+            name="Cardiology",
+            description="Clinic's existing department description.",
+        )
+        output = StringIO()
+
+        call_command("seed_demo_departments", stdout=output)
+        call_command("seed_demo_departments", stdout=output)
+
+        self.assertEqual(Department.objects.count(), 6)
+        existing.refresh_from_db()
+        self.assertEqual(
+            existing.description,
+            "Clinic's existing department description.",
+        )
+        self.assertIn("Created 0 demo departments; 6 already existed.", output.getvalue())

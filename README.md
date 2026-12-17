@@ -33,6 +33,14 @@ Use this start command:
 python manage.py migrate --noinput && gunicorn careflow.wsgi:application --bind 0.0.0.0:$PORT
 ```
 
+After deploying, run this once from the Render Shell to add sample departments to the connected database:
+
+```text
+python manage.py seed_demo_departments
+```
+
+The command is safe to rerun and does not create doctors or patient records. Add real clinic staff and schedules through Django admin.
+
 ## Appointments and WhatsApp
 
 Reception can configure repeating doctor hours under **Doctor schedules**. The WhatsApp booking flow asks for a department, doctor, date, and time, offers configured free slots, and checks for booking conflicts before creating the appointment. If no weekly hours are configured for that doctor, it accepts a preferred time and still checks for conflicts. New patients are asked for the minimum demographics required by the clinic record.
