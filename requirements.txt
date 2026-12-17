@@ -6,3 +6,4 @@ pyotp>=2.9
 cryptography>=43.0
 requests>=2.32
 python-dotenv>=1.0
+gunicorn>=23.0
