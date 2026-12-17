@@ -160,3 +160,20 @@ HOSPITAL_PHONE = os.getenv("HOSPITAL_PHONE", "")
 HOSPITAL_EMAIL = os.getenv("HOSPITAL_EMAIL", "")
 REGISTRATION_FEE = os.getenv("REGISTRATION_FEE", "100")
 BILLING_TAX_RATE = os.getenv("BILLING_TAX_RATE", "0")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": True,
+        },
+    },
+}
