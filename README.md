@@ -6,6 +6,7 @@ Server-rendered Django hospital management application for patient registration,
 
 ```powershell
 py -3.13 -m pip install -r requirements.txt
+# Configure DATABASE_URL in the root .env file before running migrations.
 py -3.13 manage.py migrate
 py -3.13 manage.py runserver
 ```
@@ -13,6 +14,25 @@ py -3.13 manage.py runserver
 Open `http://127.0.0.1:8000/`.
 
 Copy `.env.example` to `.env` and configure secrets in the process environment before production use.
+
+## PostgreSQL database
+
+The application requires PostgreSQL through `DATABASE_URL`; it no longer falls back to SQLite. For local development, set `DATABASE_URL` in the root `.env` to your local PostgreSQL connection URL. On Render, create or select a PostgreSQL database and set the web service's `DATABASE_URL` to that database's internal connection URL. Never commit the connection URL or share it in chat.
+
+Existing records in a local `db.sqlite3` are not copied automatically. The file is retained locally and ignored by Git; migrate existing records separately before relying on the PostgreSQL database.
+
+For Render, use this build command:
+
+```text
+pip install -r requirements.txt && python manage.py collectstatic --no-input
+```
+
+Use this start command:
+
+```text
+python manage.py migrate --noinput && gunicorn careflow.wsgi:application --bind 0.0.0.0:$PORT
+```
+
 ## Appointments and WhatsApp
 
 Reception can configure repeating doctor hours under **Doctor schedules**. The WhatsApp booking flow asks for a department, doctor, date, and time, offers configured free slots, and checks for booking conflicts before creating the appointment. If no weekly hours are configured for that doctor, it accepts a preferred time and still checks for conflicts. New patients are asked for the minimum demographics required by the clinic record.

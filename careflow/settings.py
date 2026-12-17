@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
@@ -83,11 +84,36 @@ WSGI_APPLICATION = "careflow.wsgi.application"
 
 
 # Database
-# This keeps SQLite for now. We can configure PostgreSQL separately.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise ImproperlyConfigured(
+        "Set DATABASE_URL to a PostgreSQL connection URL."
+    )
+
+database_url = urlparse(DATABASE_URL)
+if database_url.scheme not in ("postgres", "postgresql"):
+    raise ImproperlyConfigured(
+        "DATABASE_URL must use the postgres:// or postgresql:// scheme."
+    )
+if not database_url.hostname or not database_url.path.strip("/"):
+    raise ImproperlyConfigured(
+        "DATABASE_URL must include a PostgreSQL host and database name."
+    )
+
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(database_url.path.lstrip("/")),
+        "USER": unquote(database_url.username or ""),
+        "PASSWORD": unquote(database_url.password or ""),
+        "HOST": database_url.hostname,
+        "PORT": database_url.port or 5432,
+        "OPTIONS": {
+            key: values[-1]
+            for key, values in parse_qs(database_url.query).items()
+        },
+        "CONN_MAX_AGE": 600,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
